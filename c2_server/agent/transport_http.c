@@ -71,9 +71,10 @@ static int http_get_command(char* command, char* task_id, size_t max_len_command
     int request_len = snprintf(buf, 
             sizeof(buf),
             "GET /get_task/%s HTTP/1.1\r\n"
-            "Host: 127.0.0.1\r\n"
+            "Host: %s:%d\r\n"
+            "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36\r\n"
             "Connection: close\r\n\r\n",
-            agent_id);
+            agent_id, SERVER_IP, SERVER_PORT);
 
     if(send(current_sockfd, buf, request_len, 0) == -1) {
         return 1;
@@ -99,7 +100,7 @@ static int http_get_command(char* command, char* task_id, size_t max_len_command
             if(headers_end != NULL) {
                 content_length = parse_content_length(buf);
                 if(content_length == -1) {
-                    printf("[-/ICMP] Error, content-length.\n");
+                    printf("[-/HTTP] Error, content-length.\n");
                     return 1;
                 }
                 body = headers_end + 4; //начало тела ответа           
@@ -208,13 +209,13 @@ static int http_send_result(char* task_id, char* result) {
     char request[6000] = {0};
     int answer_len = snprintf(request, sizeof(request),
             "POST /send_result HTTP/1.1\r\n"
-            "Host: 127.0.0.1\r\n"
+            "Host: %s:%d\r\n"
+            "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36\r\n"
             "Connection: close\r\n"
             "Content-Type: application/json\r\n"
             "Content-Length: %d\r\n\r\n"
             "%s",
-            body_len,
-            body);
+            SERVER_IP, SERVER_PORT, body_len, body);
    
     if(send(current_sockfd, request, answer_len, 0) == -1) {
         return 1;

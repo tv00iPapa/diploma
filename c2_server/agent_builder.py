@@ -31,8 +31,12 @@ def build_agent(ip: str, transport: str):
     out_path = os.path.join(payloads_dir, out_name)
     
     # 3. Сборка команды для gcc
-    c_files = [os.path.join(src_dir, f) for f in os.listdir(src_dir) if f.endswith(".c")]
-    cmd = ["gcc"] + c_files + ["-o", out_path]
+    c_files = [
+        os.path.join(src_dir, "main.c"),
+        os.path.join(src_dir, "executable.c"),
+        os.path.join(src_dir, f"transport_{transport.lower()}.c"),
+    ]
+    cmd = ["gcc", "-Os", "-s"] + c_files + ["-o", out_path]
     
     # 4. Запуск компилятора
     try:
